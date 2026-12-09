@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Laundry Productivity Tracker — Commercial</title>
+<title>Laundry Productivity Tracker — In House</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <style>
   :root {
@@ -253,6 +253,24 @@
   .good { background: var(--good-bg); color: var(--good); }
   .bad { background: var(--warn-bg); color: var(--warn); }
 
+  #submitButton:disabled {
+    cursor: default;
+  }
+
+  #submitButton[aria-busy="true"] {
+    cursor: progress;
+  }
+
+  #saveStatus {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  #saveStatus[data-state="submitted"] {
+    font-weight: 700;
+  }
+
   .calc-note {
     font-size: 12px;
     color: var(--text-muted);
@@ -271,7 +289,7 @@
 
 <nav class="topnav">
   <div class="topnav-inner">
-    <a class="topnav-link active" href="index.html">Commercial</a>
+    <a class="topnav-link active" href="index.html">In House</a>
     <a class="topnav-link" href="packlist.html">Pack List</a>
     <a class="topnav-link" href="parlevels.html">Par Levels</a>
   </div>
@@ -279,15 +297,15 @@
 
 <header class="page">
   <div class="eyebrow">Laundry Productivity</div>
-  <h1>Laundry Tracker — Commercial</h1>
+  <h1>Laundry Tracker — In House</h1>
   <p class="subhead" id="todayDate"></p>
 </header>
 
 <div class="layout">
   <form id="form">
+    <fieldset id="shiftFields" style="border:0; margin:0; padding:0; min-width:0;">
     <div class="card">
-      <h3>01 / Your shift</h3>
-      <label class="label" for="staff">Staff member</label>
+      <h3>Staff</h3>
       <select id="staff" required>
         <option value="">Select Staff</option>
         <option value="Shayla England">Shayla England</option>
@@ -299,106 +317,176 @@
     <div class="card" style="margin-top:16px;">
       <h3>Time</h3>
       <div class="input-group">
-        <label class="label" for="hoursWorked">Total Hours Worked</label>
-          <input type="number" id="hoursWorked" min="0.1" step="0.1" value="6" placeholder="e.g. 6" required>
+        <div class="label">Total Hours Worked</div>
+        <input type="number" id="hoursWorked" min="0.01" step="0.01" value="6" placeholder="e.g. 6" required>
       </div>
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h3>02 / Cabin bags packed</h3>
-      <section id="cabinSection" aria-label="Cabin selection">
-        <p class="helper">Select each cabin whose bags you packed this shift. Pounds are based on the supplied cabin weights.</p>
-        <label class="label" for="cabinSearch">Find a cabin</label>
-        <input id="cabinSearch" type="search" placeholder="Search name or address…">
-        <div id="cabinList" class="cabin-list"></div>
-        <p id="noCabins" class="helper" hidden>No cabins match your search.</p>
-        <div class="selection-summary"><span id="cabinCount">0 cabins selected</span><strong id="cabinPounds">0 lbs</strong></div>
-        <button type="button" class="secondary" id="clearCabins">Clear selections</button>
-      </section>
-    </div>
-
-    <div class="card" style="margin-top:16px;">
-      <h3>Tiny-home queen sheet sets</h3>
-      <p class="helper">Enter the queen sheet sets made for the tiny homes. Their weight counts toward your laundry productivity. Do not include this weight again under additional laundry.</p>
-      <div class="input-group">
-        <label class="label" for="queenSheetSets">Queen sheet sets made</label>
-        <input id="queenSheetSets" type="number" min="0" step="1" value="0">
+      <h3>Linen Counts</h3>
+      <div class="grid">
+        <div class="input-group">
+          <div class="label">Standard Pillowcase</div>
+          <input id="SPC" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">King Pillowcase</div>
+          <input id="KPC" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">King Flat</div>
+          <input id="KFl" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">King Fitted</div>
+          <input id="Kf" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Queen Flat</div>
+          <input id="QFl" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Queen Fitted</div>
+          <input id="Qf" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Twin Flat</div>
+          <input id="TFl" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Twin Fitted</div>
+          <input id="Tf" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Bath Towel</div>
+          <input id="T" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Hand Towel</div>
+          <input id="HT" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Pool Towel</div>
+          <input id="PT" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Wash Cloth</div>
+          <input id="WC" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Bath Mat</div>
+          <input id="BM" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Kitchen Towel</div>
+          <input id="KT" type="number" min="0">
+        </div>
+        <div class="input-group">
+          <div class="label">Kitchen Wash Cloth</div>
+          <input id="KWC" type="number" min="0">
+        </div>
       </div>
-      <p class="helper">Each queen sheet set counts as 3.5 lbs.</p>
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h3>Additional laundry</h3>
+      <h3>Specialty Linen</h3>
       <div class="input-group">
-        <label class="label" for="specialLbs">Extra weight (lbs), not included above</label>
+        <div class="label">Total Weight (lbs)</div>
         <input id="specialLbs" type="number" min="0" step="0.1" placeholder="e.g. 25">
       </div>
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h3>03 / Shift notes</h3>
+      <h3>Notes</h3>
       <div class="input-group">
-        <label class="label" for="notes">Notes / Other Tasks Completed</label>
-          <input id="notes" type="text" placeholder="Include any additional tasks or issues that may have reduced laundry output...">
+        <div class="label">Notes / Other Tasks Completed</div>
+        <input id="notes" type="text" placeholder="Include any additional tasks or issues that may have reduced laundry output...">
       </div>
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <button type="submit" id="submitButton">Calculate &amp; save shift</button>
-      <p id="saveStatus" class="helper" role="status"></p>
+      <button type="submit">Calculate</button>
+      <div id="calculationStatus" role="status"></div>
     </div>
+    </fieldset>
   </form>
 
-  <div class="card performance">
-    <h3>Shift overview</h3>
-    <div class="calc-note">Selected cabin pounds + tiny-home queen sheet set pounds + extra laundry. Cost = hours &times; $17. Target &le; $0.15/lb.</div>
-    <p class="helper" id="emptyResults">Select cabins and enter your hours to see your productivity.</p>
-    <div class="results" id="results" aria-live="polite"></div>
+  <div class="card">
+    <h3>Performance</h3>
+    <div class="calc-note">Weight calculated per item type. Labor cost = hours &times; $17/hr. Target &le; $0.55/lb.</div>
+    <div class="results" id="results"></div>
+    <p id="reviewReminder" class="helper" hidden>Please verify the shift details and calculated results before submitting.</p>
+    <button type="button" id="submitButton" aria-describedby="reviewReminder" style="margin-top:16px;" hidden>Save Shift</button>
+    <p id="saveStatus" role="status"></p>
   </div>
 </div>
 
-<script src="cabins.js"></script>
 <script>
 (function () {
   "use strict";
 
-  var RATE = 17;
-  var TARGET = 0.15;
+  var LAUNDRY_TYPE = "In House";
+
+  var weights = {
+    SPC: 0.21, KPC: 0.27, KFl: 1.63, Kf: 1.52, QFl: 1.31, Qf: 1.31,
+    TFl: 1.01, Tf: 0.78, T: 1.17, HT: 0.33, PT: 1.08, WC: 0.08,
+    BM: 0.58, KT: 0.33, KWC: 0.08
+  };
+
+  var HOURLY_RATE = 17;
+  var TARGET = 0.55;
+  var form = document.getElementById("form");
+  var shiftFields = document.getElementById("shiftFields");
+  var submitButton = document.getElementById("submitButton");
+  var saveStatus = document.getElementById("saveStatus");
+  var reviewReminder = document.getElementById("reviewReminder");
+  var submitting = false;
+  var calculationStatus = document.getElementById("calculationStatus");
+  var resultsDiv = document.getElementById("results");
+  var pendingShift = null;
+
+  form.addEventListener("input", function () {
+    pendingShift = null;
+    submitButton.hidden = true;
+    reviewReminder.hidden = true;
+    submitButton.disabled = false;
+    submitButton.textContent = "Save Shift";
+    saveStatus.removeAttribute("data-state");
+    calculationStatus.textContent = "";
+    saveStatus.textContent = "";
+    resultsDiv.style.display = "none";
+  });
 
   var now = new Date();
   document.getElementById("todayDate").textContent = now.toLocaleDateString(undefined, {
     weekday: "long", month: "short", day: "numeric"
   });
 
-  document.getElementById("form").addEventListener("submit", async function (e) {
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
 
-    var selectedCabins = getSelectedCabins();
-    var cabinWeight = selectedCabins.reduce(function (sum, cabin) { return sum + cabin.pounds; }, 0);
-    var queenSheetSets = Number(document.getElementById("queenSheetSets").value || 0);
-    var queenSheetSetLbs = 3.5;
-    if (!Number.isInteger(queenSheetSets) || queenSheetSets < 0) {
-      document.getElementById("saveStatus").textContent = "Enter a whole number of queen sheet sets, zero or greater.";
-      return;
-    }
-    var queenSheetWeight = queenSheetSets > 0 ? queenSheetSets * queenSheetSetLbs : 0;
-    var totalWeight = cabinWeight + queenSheetWeight;
+    if (submitting || pendingShift || submitButton.disabled) return;
+
+    var counts = {};
+    var totalWeight = 0;
+    Object.keys(weights).forEach(function (key) {
+      counts[key] = Number(document.getElementById(key).value);
+      totalWeight += counts[key] * weights[key];
+    });
 
     var specialLbs = Number(document.getElementById("specialLbs").value || 0);
     totalWeight += specialLbs;
 
     var hours = Number(document.getElementById("hoursWorked").value) || 0;
-    if (totalWeight <= 0 || hours <= 0 || !Number.isFinite(totalWeight) || !Number.isFinite(hours)) {
-      document.getElementById("saveStatus").textContent = "Enter positive hours and select cabins, enter queen sheet sets, or add extra weight.";
+    if (totalWeight <= 0) {
+      calculationStatus.textContent = "Enter at least one linen count or specialty linen weight.";
       return;
     }
-    document.getElementById("emptyResults").hidden = true;
-    var cost = hours * RATE;
-    var costPerLb = totalWeight > 0 ? cost / totalWeight : 0;
-    var lbsPerHour = hours > 0 ? totalWeight / hours : 0;
-    var isOnTarget = costPerLb <= TARGET && totalWeight > 0;
+    var cost = hours * HOURLY_RATE;
+    var costPerLb = cost / totalWeight;
+    var lbsPerHour = totalWeight / hours;
+    var isOnTarget = costPerLb <= TARGET;
 
-    var resultsDiv = document.getElementById("results");
     resultsDiv.style.display = "grid";
 
     resultsDiv.innerHTML =
@@ -424,33 +512,76 @@
     var days = Math.floor((Date.UTC(year, due.getMonth(), due.getDate()) - Date.UTC(year, 0, 1)) / 86400000);
     var week = Math.ceil((days + firstJan.getDay() + 1) / 7);
 
-    var saveStatus = document.getElementById("saveStatus");
-    var submitButton = document.getElementById("submitButton");
+    var staff = document.getElementById("staff").value;
+    var notes = document.getElementById("notes").value;
+    var dayOfWeek = dateObj.toLocaleDateString("en-US", { weekday: "long" });
+    var yearWeek = year + "" + week;
+    pendingShift = {
+      laundryType: LAUNDRY_TYPE,
+      dayOfWeek: dayOfWeek,
+      yearWeek: yearWeek,
+      dueDate: dueDate,
+      staff: staff,
+      ...counts,
+      specialLbs: specialLbs,
+      totalWeight: totalWeight,
+      hours: hours,
+      hourlyRate: HOURLY_RATE,
+      laborCost: cost,
+      lbsPerHour: lbsPerHour,
+      costPerLb: costPerLb,
+      targetCostPerLb: TARGET,
+      onTarget: isOnTarget,
+      notes: notes,
+      "Day of the Week": dayOfWeek,
+      "Year & Weeknum": yearWeek,
+      "Due Date": dueDate,
+      "Attendant Name": staff,
+      "Hours Worked": hours,
+      "Additional Laundry (lbs)": specialLbs,
+      "Cost per Pound": costPerLb,
+      "Notes": notes
+    };
+
+    calculationStatus.textContent = "";
+    submitButton.hidden = false;
+    reviewReminder.hidden = false;
+    resultsDiv.scrollIntoView({ block: "nearest" });
+  });
+
+  submitButton.addEventListener("click", async function () {
+    if (!pendingShift || submitting) return;
+
+    submitting = true;
+    shiftFields.disabled = true;
     submitButton.disabled = true;
-    saveStatus.textContent = "Saving shift…";
+    submitButton.textContent = "Saving…";
+    submitButton.setAttribute("aria-busy", "true");
+    saveStatus.removeAttribute("data-state");
+    saveStatus.textContent = "Sending shift to Zapier…";
+    var request = new AbortController();
+    var timeout = setTimeout(function () { request.abort(); }, 20000);
     try {
-    var response = await fetch("https://hooks.zapier.com/hooks/catch/15804429/4yw9dy5/", {
-      method: "POST",
-      body: JSON.stringify({
-        "Day of the Week": dateObj.toLocaleDateString("en-US", { weekday: "long" }),
-        "Year & Weeknum": year + "" + week,
-        "Due Date": dueDate,
-        "Attendant Name": document.getElementById("staff").value,
-        "Hours Worked": hours,
-        "Additional Laundry (lbs)": specialLbs,
-        "Tiny Home Queen Sheet Sets": queenSheetSets,
-        "Tiny Home Queen Sheet Sets (lbs)": queenSheetWeight,
-        "Properties Packed": selectedCabins.map(function (cabin) { return cabin.name; }).join(", "),
-        "Cost per Pound": costPerLb,
-        "Notes": document.getElementById("notes").value
-      })
-    });
-    if (!response.ok) throw new Error("Save failed");
-    saveStatus.textContent = "Shift saved successfully.";
+      var response = await fetch("https://hooks.zapier.com/hooks/catch/15804429/pi30Hb7GM3wblxmQ/", {
+        method: "POST",
+        signal: request.signal,
+        body: JSON.stringify(pendingShift)
+      });
+      if (!response.ok) throw new Error("Webhook rejected the shift");
+      pendingShift = null;
+      reviewReminder.hidden = true;
+      submitButton.textContent = "Submitted ✓";
+      saveStatus.setAttribute("data-state", "submitted");
+      saveStatus.textContent = "Shift submitted successfully. Zapier accepted it for the In-House Laundry sheet.";
     } catch (error) {
-      saveStatus.textContent = "Your calculation is ready, but the shift could not be saved. Please try again.";
+      submitButton.textContent = "Save Shift";
+      saveStatus.textContent = "Could not confirm the save. Check the In-House Laundry sheet before retrying.";
     } finally {
-      submitButton.disabled = false;
+      clearTimeout(timeout);
+      submitButton.removeAttribute("aria-busy");
+      submitting = false;
+      shiftFields.disabled = false;
+      submitButton.disabled = !pendingShift;
     }
   });
 })();
